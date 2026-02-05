@@ -1,0 +1,38 @@
+services:
+  mongo:
+    image: mongo:8
+    container_name: movie-app-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: movie-app-server
+    ports:
+      - "8001:8001"
+    environment:
+      - MONGO_DB_URL=mongodb://mongo:27017/movie-ticket-app
+    env_file:
+      - ./server/.env
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: movie-app-client
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
